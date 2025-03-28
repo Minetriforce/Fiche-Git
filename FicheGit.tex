@@ -1,0 +1,642 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc} % Définit l'encodage des caractères en UTF-8
+%\usepackage[english,french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage[a4paper, margin=2cm]{geometry} % Réduction de la marge à 2cm
+\usepackage{ragged2e} % Pour forcer la justification
+\usepackage{graphicx} % Pour inclure des images
+\usepackage{subcaption}
+\usepackage[absolute,overlay]{textpos}  % Pour placer l'image à une position absolue
+\usepackage{enumitem}  % Pour personnaliser les listes
+\usepackage{xcolor}
+\usepackage[table]{xcolor} % Pour colorer les tableaux
+\usepackage[dvipsnames]{xcolor}
+\usepackage{lipsum}   % Pour générer du texte exemple
+\usepackage{multicol}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=red]{hyperref} % Pour ajouter les signets et les hyperliens
+\usepackage{tocloft}  % Pour personnaliser la table des matières
+\usepackage{array}
+\usepackage{mdframed}
+\usepackage{minted} % Pour écrire du code
+%\usemintedstyle{material}
+\usepackage{fancyvrb,fancyhdr,lastpage} % Headers et footers + dernière page
+\usepackage{tcolorbox}
+
+\pagestyle{fancy}
+\lhead{Fiche Git}
+\rhead{NGO Jonathan}
+%\cfoot{Page \thepage\ sur \pageref{LastPage}}
+
+\textblockorigin{0mm}{0mm}
+
+%Page de garde
+%\title{\Huge Fiche Git} % Titre et sous-titre
+%\author{Ngo Jonathan}
+%\date{\today}
+
+
+
+% Mettre le logo CY Tech
+\begin{document}
+%\maketitle
+\begin{textblock*}{5cm}(2.3cm,1.5cm) % Largeur de la boîte et coordonnées
+    \includegraphics[width=2.7cm]{CY_Tech_Logo.png}
+\end{textblock*}
+
+\begin{textblock*}{5cm}(16cm,1.5cm) % Largeur de la boîte et coordonnées
+    \includegraphics[width=1.6cm]{Git_icon.png}
+\end{textblock*}
+
+\renewcommand{\arraystretch}{1.5} %Avoir des cases de tableau + gd en hauteur
+
+%------------------------------------------------------------------------------------------------------------
+
+% Début du contenu
+\begin{center}
+    \Huge
+    Fiche Git
+\end{center}
+
+
+\section{Configuration de Git}
+
+\subsection{Configuration de l'utilisateur}
+Pour utiliser Git, il est nécessaire de vous créer une identité locale, c'est celle-ci qui sera visible lors de vos commits sur Github par exemple.
+Utilisez votre nom utilisateur et votre email Github et la liaison se fera automatiquement.
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git config --global user.name "Nom_utilisateur"
+git config --global user.email "votre_email@example.com"
+\end{minted}
+    
+Pour vérifier votre identifiant, vous pouvez utiliser:
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git config --list
+\end{minted}
+
+\subsection{Authentification avec Github}
+\label{sec=AuthenticationGit}
+Avant de commencer cette partie, sachez que tout ce qui suit ne sert qu'à se connecter à votre compte Github pour utiliser Git dans le terminal classique.
+Vous pouvez littéralement sauter tout cela si vous êtes dans le terminal d'un IDE où vous êtes déjà authentifié avec votre compte Github tel que VS Code.  \\
+
+Pour interagir avec des dépôts distants, il faut s'authentifer. \\
+Vous avez deux options principales :
+\begin{itemize}
+    \item HTTPS avec un token personnel (Prenez celui là si vous ne savez pas laquelle choisir)
+    \item SSH avec des clés
+\end{itemize}
+
+
+\subsubsection{Authentication via HTTPS}
+Pour cette méthode, il vous faudra générer un token personnel:
+\begin{enumerate}
+    \item \textbf{Générer un token personnel}
+    \begin{itemize}
+        \item Connectez-vous sur GitHub.
+        \item Allez dans Settings > Developer Settings > Personal Access Tokens > Tokens (classic).
+        \item Cliquez sur Generate new token et choisissez les permissions nécessaires (personnellement je donne tout avec durée illimitée).
+        \item Copiez le token généré et gardez le précieusement, sinon il faudra en créer un nouveau.
+    \end{itemize}
+
+    \item \textbf{Lorsqu'on vous demande votre mot de passe lors d'une commande git, utilisez votre token (et pas le mdp Github...)}
+    \begin{itemize}
+        \item Exemple : 
+        \begin{verbatim}
+            git push origin main
+            Username for 'https://github.com': Nom_utilisateur
+            Password for 'https://github.com': <votre_token>
+        \end{verbatim}
+    \end{itemize}
+Techniquement, cela suffit, cependant si vous avez la flemme de redonner le token à chaque nouvelle session de terminal, vous pouvez mémoriser votre token directement dans votre ordinateur.
+
+    \item \textbf{Mémoriser le token} \\
+    Plusieurs versions existent, je vais vous présenter la plus pratique et la plus facile à mettre en place, mais également la moins sécurisée donc à utiliser que sur votre ordi perso!
+
+    \begin{itemize}
+        \item Commande:
+        \begin{verbatim}
+            git config --global credential.helper store
+        \end{verbatim}
+        \item Cette commande configure Git pour enregistrer vos identifants et token dans un fichier texte en clair \\
+        (\texttt{\textasciitilde/.git-credentials}).
+        \item Une fois mémorisés, Git réutilise automatiquement ces identifiants pour les opérations suivantes.
+    \end{itemize}
+\end{enumerate}
+
+
+\subsubsection{Authentication via SSH}
+Cette méthode est plus sécurisée si vous utilisez un passphrase (mdp) et repose sur le principe de clé privée et de clé publique. \\
+\href{https://www.youtube.com/watch?v=snCP3c7wXw0&t=109s}{Voir la vidéo}
+
+\begin{enumerate}
+    \item \textbf{Générer les clés}
+    \begin{itemize}
+        \item Aller dans le terminal et taper : 
+        \begin{verbatim}
+            ssh-keygen -t ed25519 -C "votre_email@example.com"
+        \end{verbatim}
+        \item Mettre le passphrase souhaité pour + de sécurité (sinon taper Entrer pour rien mettre)
+        \item Les infos sont stockées dans \verb|~/.ssh|
+    \end{itemize}
+
+    \item \textbf{Ajouter la clé sur Github}
+    \begin{itemize}
+        \item Copier ce qu'affiche la commande suivante:
+        \begin{verbatim}
+            cat ~/.ssh/id_ed25519.pub
+        \end{verbatim}
+        \item Aller dans Settings > SSH and GPD keys > New SSH key 
+        \item Champs : 
+            \begin{itemize}[label=$\bullet$]
+            \item Key type : Authentication Key
+            \item Key : Coller le truc d'avant
+        \end{itemize}
+    \end{itemize}
+
+    \indent C'est bon! A chaque redémarrage de l'ordi, SSH vous demandera de mettre le passphrase à sa première utilisation. Après ça l'agent SSH le garde en mémoire donc plus besoin de le retaper
+    (Pour encore + de sécurité on peut aussi limiter les sessions à une certaines durée au bout de laquelle faudrait retaper la passphrase, ou même le demancher à chaque fois).\\
+
+\end{enumerate}
+
+\underline{NB} : Si pour $x$ raison vous voulez tout recommencer, vous avez juste à supprimer le dossier \verb|~/.ssh| et c'est reparti!
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Initialisation et 1er push d'un dépôt local}
+Si vous avez déjà commencé votre projet sur votre ordi et que vous voulez tout mettre sur un dépôt distant (au préalablement crée). Dans le terminal, placez-vous dans le dossier du projet et faites :
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git init                        #Création du fichier .git
+git add .                       #Sélectionne tous les fichiers
+git commit -m "Initialisation"
+#Ajoute un alias/remote (origin) pour le dépôt distant situé à github.com/User/Projet.git
+git remote add origin https://github.com/User/Projet.git
+git branch -M main              #Renomme de force la branche locale actuelle en main
+git push -u origin main  #Push la branche locale main vers le dépôt distant + les associe
+    \end{minted}
+
+    Si vous avez déjà crée plusieurs branches, vous pouvez rajouter en + : \verb|git push --all|
+
+\section{Commandes de base}
+\subsection{Cloner un repository}
+Pour cloner un dépôt Github sur votre machine locale : 
+\begin{itemize}
+    \item Allez sur Github > Code
+    \item Dans l'onglet HTTPS (ou SSH selon votre choix dans la \autoref{sec=AuthenticationGit}), copiez le lien en .git 
+    \item Ouvrez le terminal et déplacez vous à l'endroit où vous souhaitez mettre le dépôt
+    \item Utilisez la commande qui suit :
+    
+\end{itemize}
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git clone <lien_depot.git>
+\end{minted}
+
+\underline{NB} : Cloner un dépôt crée automatiquement le fichier caché .git qui contient toutes les configurations permettant d'utiliser les commandes Git. Si vous téléchargez le zip, ce fichier n'existera pas et les commandes Git ne fonctionneront pas!
+
+Git configure automatiquement la branche principale (main) pour suivre origin/main.
+C'est pour ça que \texttt{git remote add} et \texttt{git push -u} ne sont pas nécessaire la première fois.\\
+Pour vérifier la liste des remote: 
+\begin{center}
+    \texttt{git remote -v}
+\end{center}
+
+\subsection{Faire un pull}
+Pour récupérer les modifications nouvellement apportées par vos collègues qui sont sur le dépôt distant, vous devez faire un pull:
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git pull --rebase
+    \end{minted}
+\underline{NB} (voir \autoref{sec=MergeRebase}) :
+\begin{center}
+    \noindent\verb|git pull        | $\sim$ \verb|git fetch + git merge| \\
+    \verb|git pull --rebase| $\sim$ \verb|git fetch + git rebase| 
+\end{center}
+
+
+
+        Si vous ne voulez que récupérer les mises à jour du dépôt distant (commits, branches, tags), mettre à jour (toutes) les références distantes locales (comme origin/main), sans modifier votre branche locale ni votre espace de travail, vous pouvez faire un :
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git fetch
+    \end{minted}
+
+Cela permet voir les changements distants avant de décider de les fusionner ou non. 
+
+
+
+
+\subsection{Faire un commit}
+Pour exporter nos modifications en local vers le dépôt distant, il est nécessaire d'effectuer ces trois commandes dans l'ordre:
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git add .     #Sélectionne tous les fichiers, peut spécifier un ficher si on veut
+
+git commit -m "Nom du commit"  #Garde que les fichiers qui ont été modif + donne nom
+
+git push        #Envoie sur Github
+\end{minted}
+Pour arrêter un "\texttt{git add .}" $\Longrightarrow$ faire un "\texttt{git reset .}" (Undo staged changes)
+
+\subsection{Afficher des infos}
+\begin{itemize}
+    \item Infos affichées:
+    \begin{itemize}[label=$\bullet$]
+        \item Indique sur quelle branche vous travaillez
+        \item Liste les fichiers modifiés, ajoutés ou supprimés dans votre répertoire de travail qui ne sont pas encore indexés (staged).
+        \item Montre les fichiers qui ont été indexés avec git add mais qui ne sont pas encore commités.
+        \item Affiche si votre branche locale est à jour, en avance ou en retard par rapport à sa branche distante.
+    
+    \end{itemize}
+    \begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git status
+        \end{minted}
+
+    \item Pour afficher l'historique des commits sous forme compacte, avec les références des branches, une répresentation graphique des branches et leurs relations parent-enfant :
+    \begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git log --oneline --decorate --graph --parents
+            \end{minted}
+    
+    \item Pour afficher la différence entre la version locale et la version distante :
+    \begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git diff
+            \end{minted}
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+\section{Branches}
+\subsection{Intérêt des branches}
+Les branches sur Git permettent de travailler simultanément sur différentes fonctionnalités ou corrections sans affecter le code principal. Elles offrent plusieurs avantages :
+\begin{enumerate}
+    \item \textbf{Isolation des développements :} Chaque branche représente un environnement de travail indépendant, évitant ainsi les conflits entre plusieurs modifications.
+    \item \textbf{Facilité de collaboration :} Plusieurs développeurs peuvent travailler sur différentes branches sans perturber le travail des autres.
+    \item \textbf{Expérimentation sans risque :} Tester de nouvelles idées sans impacter le projet principal.
+    \item \textbf{Gestion efficace des versions :} Facilite le suivi des évolutions et la fusion des changements via des pull requests ou des merges.
+\end{enumerate}
+
+
+\underline{A savoir}: Lorsque vous clonez un dépôt, seule la branche distante origin/main est clonée, les autres branches ne le sont pas.
+Il faudra donc créer une nouvelle branche locale, se déplacer dedans puis récupérer la branche souhaitée du dépôt distant! \\
+
+\href{https://www.youtube.com/watch?v=e2IbNHi4uCI}{Tuto sympa sur les branches} 
+
+HEAD/active/checkout branch : La branche où vous vous situez \\
+
+Un \textbf{excellent site de simulation} pour \underline{s'entrainer} : \href{https://learngitbranching.js.org/?locale=fr_FR}{learngitbranching}
+
+\subsection{Commandes}
+\subsubsection{Créer une branche}
+- Création d'une branche locale basée sur la current HEAD branch:
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch <nom_branche>
+    \end{minted}
+
+- Création d'une branche locale basée sur une version spécifique:
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch <nom_branche> <id_version>
+    \end{minted}
+
+\subsubsection{Lister les branches + voir où on se situe}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch
+    \end{minted}
+
+\subsubsection{Switcher de branche}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git switch <nom_branche>
+    \end{minted}
+
+Pour créer + switcher de branche en une seule commande : 
+\texttt{git switch -c <nv\_branche>}
+
+
+\subsubsection{Renommer une branche}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch -m <nv_nom_branche>
+    \end{minted}
+
+\subsubsection{Publier une branche locale vers un dépôt distant pour la 1ere fois}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git push -u origin <nom_branche_locale>
+    \end{minted}
+
+\subsubsection{Récupérer une branche d'un dépôt distant en local}
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch --track <nom_branche_local> <nom_branche_distante>
+#Par exemple : git branch --track jojo_branch_locale origin/jojo
+
+#Autre méthode:
+git checkout --track origin/jojo
+#Si on ne spécifie pas le nom de la branche locale -> Même que la remote
+    \end{minted}
+
+
+\subsubsection{Supprimer une branche locale}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git branch -d <branche_locale>
+    \end{minted}
+\underline{NB} : On ne peut pas supprimer la branche active, faut switch avant!
+
+
+\subsubsection{Supprimer une branche distante}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git push origin --delete <branche_distante>
+\end{minted}
+
+
+\subsection{Merge, rebase}
+\label{sec=MergeRebase}
+Les deux commandes qui suivent intègrent les modifications de \texttt{<nom\_branche>} dans la branche \textbf{active}, càd la branche où vous vous situez!
+\href{https://www.youtube.com/watch?v=zOnwgxiC0OA}{Vidéo à voir}
+
+\subsubsection{Merge une branche}
+Cette commande garde l'historique des commits et ne présente aucun risque mais elle peut rapidement complexifier l'historique.
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git merge <nom_branche>
+    \end{minted}
+
+\subsubsection{Rebase une branche}
+Cete commande réecrit l'historique, elle évite les commits de fusion en "rejouant" les commits au-dessus de la branche cible ce qui permet de garder un historique propre et linéaire.
+\href{https://www.youtube.com/watch?v=f1wnYdLEpgI}{Comprendre Rebase}
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git rebase <nom_branche>
+    \end{minted}
+\underline{ATTENTION}: Ne pas l'utiliser si vous travaillez à plusieurs sur la même branche!! Cela peut corrompre l'historique des autres!
+
+\subsubsection{Squash} 
+Maintenant supposons que vous avez pleins de petits commits en LOCAL, vous pouvez les rassembler en un seul commit pour synthétiser l'historique avant de merge/rebase/push. \href{https://www.youtube.com/watch?v=RwvTrSm7zEY&t=610s}{Comprendre Squash} \\
+Pour squash les k derniers commits :
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git rebase -i HEAD~k # <hash_commit> marche aussi pour cibler les commits après celui-ci
+    \end{minted}
+
+Voici une vidéo + générale sur \href{https://www.youtube.com/watch?v=42392W7SgnE}{Interactive rebase}
+
+
+\section{Gestion de conflits}
+Un conflit Git se produit lorsque deux commits modifient la même partie d'un fichier et que Git ne sait pas quelle version conserver.
+
+\noindent Exemple de conflit de fusion :
+\begin{minted}[frame=lines,framesep=3mm]{bash}
+    <<<<<<< HEAD (Version actuelle)
+    Version de ta branche locale
+    =======
+    Version de la branche distante 
+    >>>>>>> <nom_branche> (Modif qui arrive)
+        \end{minted}
+
+\noindentÉtapes pour résoudre un conflit (\href{https://www.youtube.com/watch?v=Sqsz1-o7nXk}{Vidéo si besoin}):
+\begin{enumerate}
+    \item Ouvrir le fichier en conflit.
+    \item Choisir quelle version garder.
+    \item Supprimer les délimiteurs ( \verb|<<<<<<<, =======, >>>>>>>| )
+    \item Enregistrer le fichier.
+    \item Ajouter le fichier corrigé avec \texttt{git add}
+    \item Finaliser le commit avec \texttt{git commit} ou \verb|git rebase --continue|
+\end{enumerate}
+
+
+        
+        
+
+
+
+
+\section{Commandes de restauration}
+\subsection{Restaurer à la dernière version d'un fichier/dépôt sur votre machine locale}
+Vous avez bidouillé votre code et vous voulez retourner à la dernière version clean que vous aviez pull/commit d'un fichier?
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git restore <nom_fichier>
+    \end{minted}
+Si vous souhaitez que ça soit non un fichier mais l'ensemble du projet, vous pouvez utiliser un point à la place de \texttt{<nom\_fichier>} pour sélectionner tous les fichiers.
+\\ \underline{Attention} : Tous les changements que vous avez apportés en local disparaitront pour de bon!
+\\ Cette commande peut également servir à restaurer un fichier que vous avez supprimé en local et qui est toujours sur le dépôt distant.
+
+\subsection{Renommer un commit}
+\begin{itemize}
+    \item Pour renommer un commit en local qu'on a pas encore push :
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git commit --amend -m "Nouveau message"
+    \end{minted}
+
+    \item Pour renommer le dernier commit qui a déjà été push sur le dépôt distant:
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git commit --amend -m "Nouveau message"
+git push --force-with-lease
+    \end{minted}
+
+
+
+\end{itemize}
+
+\subsection{Restaurer des modifications par morceaux en local}
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git restore -p <nom_fichier>
+\end{minted}
+Les options suivantes vous sont alors proposées:
+\begin{itemize}[label=$\bullet$]
+    \item \texttt{y} - Restaure (annule) la modification du morceau actuel.
+    \item \texttt{n} - Ignore le morceau actuel (ne le restaure pas).
+    \item \texttt{q} - Quitte immédiatement l'examen des morceaux restants.
+    \item \texttt{a} - Restaure tous les morceaux restants du fichier.
+    \item \texttt{d} - Ignore tous les morceaux restants du fichier et passe au suivant.
+    \item \texttt{s} - Divise le morceau actuel en plus petits morceaux pour un contrôle plus précis (split).
+    \item \texttt{e} - Permet d'éditer manuellement le morceau actuel.
+    \item \texttt{?} - Affiche un résumé des options disponibles.
+\end{itemize}
+
+\subsection{Restaurer une ancienne version}
+\subsubsection{Revert}
+Cette commande permet d'annuler les modifications à partir du commit ciblé inclus en créant un nouveau commit qui applique l'inverse des changements apportés à partir de ce commit.\\
+\underline{Attention}: Si on cible le commit \texttt{n}, c'est la version \texttt{n-1} qu'on récupère!\\
+Cette version garde l'historique!
+
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git revert <hash_du_commit>
+    \end{minted}
+Faudra faire un \texttt{git add .}, \texttt{git commit} (pas besoin de -m) et un \texttt{git push} pour le rendre effectif sur le dépôt distant
+
+\subsubsection{Revenir à une ancienne version du dépot distant et supprimer l'historique}
+Pour revenir k commit en arrière de la branche main:
+\begin{minted}[linenos=false,frame=single,framesep=3mm]{bash}
+git reset --hard HEAD~k #Peut aussi mettre l'id du commit au lieu de HEAD~k
+
+git push --force-with-lease origin main
+    \end{minted}
+    
+
+\noindent\underline{Attention}: 
+\begin{itemize}
+    \item Si choisit d'utiliser le hash du commit et qu'on cible le commit \texttt{n}, c'est la version \texttt{n} qu'on récupère!
+    \item \texttt{{-}-hard} supprime les commits et les modif locales -> Irréversible
+\end{itemize}
+
+
+\begin{table}[h!]
+    
+
+    %\renewcommand{\arraystretch}{1.5} % Espacement entre les lignes
+    %\setlength{\arrayrulewidth}{0.8pt} % Épaisseur des bordures
+
+    % Définition des couleurs
+    \definecolor{darkgray}{gray}{0.2}
+    \definecolor{lightgray}{gray}{0.9}
+    
+    \arrayrulecolor{darkgray} % Couleur des bordures
+    \hspace*{-1.5cm}
+    \begin{tabular}{|>{\columncolor{lightgray}}m{4.5cm}|m{5cm}|c|m{5cm}|}
+        
+        \hline
+        
+        \rowcolor{darkgray} \textcolor{white}{\textbf{Commande}} & 
+        \textcolor{white}{\textbf{Effet}} & 
+        \textcolor{white}{\textbf{Perte de données ?}} & 
+        \textcolor{white}{\textbf{Idéal pour...}} \\
+        \hline
+        \texttt{git reset -{}-soft HEAD\textasciitilde1} & 
+        Annule le commit, garde les \newline fichiers en staging & 
+        Non & 
+        Modifier le dernier commit \\
+        \hline
+        \texttt{git reset -{}-hard HEAD\textasciitilde1} & 
+        Annule le commit et efface toutes les modifications locales & 
+        Oui (irréversible) & 
+        Supprimer un commit et \textbf{toutes les modifications associées} \\
+        \hline
+    \end{tabular}
+    \caption{Différences \texttt{git reset -{}-soft} $\longleftrightarrow$ \texttt{git reset -{}-hard}}
+
+\end{table}
+
+\section{Conventions et travail en collab}
+
+\subsection{Conventions de commit}
+La convention qui suit est l'un des formats les plus répandus. Elle suit une structure précise pour que les commits soient facilement interprétables et puissent être utilisés par des outils d'automatisation.\\
+
+Format:
+\begin{center} 
+    \verb|<type>(<scope>): <message>|
+\end{center}
+\begin{itemize}[label=\textbullet]
+    \setlength{\leftskip}{1cm}
+    \item \texttt{type} : Le type de changement effectué.
+    \item \texttt{scope} : (Optionnel) La partie du code impactée (par exemple un module, un fichier).
+    \item \texttt{message} : Une brève description du changement.
+\end{itemize}
+
+\begin{table}[h]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \definecolor{lightgray}{gray}{0.9}
+    \begin{tabular}{|>{\columncolor{lightgray}}c|m{10cm}|}
+        \hline
+        \rowcolor{darkgray} \textcolor{white}{\textbf{Commande}} & 
+        \textcolor{white}{\textbf{Effet}}\\
+        %\textbf{Type} & \textbf{Description} \\
+        \hline
+        \texttt{feat} & Ajout d'une nouvelle fonctionnalité \\
+        \hline
+        \texttt{fix} & Correction d'un bug \\
+        \hline
+        \texttt{docs} & Modification de la documentation \\
+        \hline
+        \texttt{style} & Modification du style du code (indentation, espaces, etc.) sans impact fonctionnel \\
+        \hline
+        \texttt{refactor} & Refactoring du code sans changer son comportement \\
+        \hline
+        \texttt{perf} & Amélioration des performances \\
+        \hline
+        \texttt{test} & Ajout ou modification de tests \\
+        \hline
+        \texttt{chore} & Modifications diverses (mise à jour des dépendances, configuration, build, etc.) \\
+        \hline
+    \end{tabular}
+    \caption{Convention de quelques types de commit (Conventional Commits)}
+    \label{tab:commit_types}
+\end{table}
+
+
+\subsection{Pour aller + loin : Gestion sémantique de version (SemVer)}
+\subsubsection{Concepts}
+La gestion sémantique de version (Semantic Versioning, souvent abrégé SemVer) est une norme qui définit comment numéroter les versions d'un logiciel pour qu'elles soient claires, prévisibles et cohérentes.
+
+Elle suit le format suivant : 
+\begin{center}
+    \texttt{MAJOR.MINOR.PATCH}
+\end{center}
+
+Chaque numéro a une signification précise :
+
+\begin{itemize}
+    \item \textbf{MAJOR} (\texttt{X.0.0}) : Incrémenté lorsqu'un changement \textbf{casse la compatibilité} avec la version précédente.
+    \item \textbf{MINOR} (\texttt{0.X.0}) : Incrémenté lorsqu'on ajoute une \textbf{nouvelle fonctionnalité} sans rupture de compatibilité.
+    \item \textbf{PATCH} (\texttt{0.0.X}) : Incrémenté lorsqu'on corrige un \textbf{bug} ou qu'on apporte une amélioration mineure.
+\end{itemize}
+
+\begin{table}[h]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|p{10cm}|}
+        \hline
+        \rowcolor{lightgray} \textbf{Partie} & \textbf{Incrémentée quand...} \\
+        \hline
+        \texttt{MAJOR} & Rupture de compatibilité majeure avec les anciennes versions. \\
+        \hline
+        \texttt{MINOR} & Ajout d'une nouvelle fonctionnalité sans casser l'existant. \\
+        \hline
+        \texttt{PATCH} & Correction de bug ou amélioration mineure. \\
+        \hline
+    \end{tabular}
+    \caption{Numérotation en Semantic Versioning}
+\end{table}
+
+SemVer supporte aussi les versions pré-release et les métadonnées, comme illustré ci-dessous :
+
+\begin{itemize}
+    \item \textbf{Pré-release} : \texttt{MAJOR.MINOR.PATCH-ALPHA} \\ 
+          Exemple : \texttt{1.2.0-alpha.1}
+    \item \textbf{Build metadata} : \texttt{MAJOR.MINOR.PATCH+BUILD} \\ 
+          Exemple : \texttt{1.2.0+20240215}
+\end{itemize}
+
+
+
+
+Les pré-releases sont utilisées comme suit :
+\begin{itemize}
+    \item \texttt{1.2.0-alpha.1} : Version \textbf{instable} pour tests internes.
+    \item \texttt{1.2.0-beta.1} : Version \textbf{bêta}, stable mais encore en validation.
+    \item \texttt{1.2.0-rc.1} : \textbf{Release Candidate}, dernière étape avant une version stable.
+\end{itemize}
+
+\subsubsection{Liens SemVer}
+Si vous voulez aller plus loin... 
+
+\noindent Site officiel : \href{https://semver.org/}{Semver.org}\\
+\href{https://www.conventionalcommits.org/fr/v1.0.0/}{Conventionalcommits}\\
+\href{https://www.younup.fr/blog/petit-rappel-du-semver-avec-npm}{Younup}\\
+
+\end{document}
+
