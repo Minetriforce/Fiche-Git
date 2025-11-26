@@ -26,7 +26,7 @@
 \usepackage{tcolorbox}
 
 \pagestyle{fancy}
-\lhead{Fiche Git}
+\lhead{Fiche Git : \small https://github.com/Minetriforce/Fiche-Git}
 \rhead{NGO Jonathan}
 %\cfoot{Page \thepage\ sur \pageref{LastPage}}
 
@@ -367,7 +367,13 @@ git push origin --delete <branche_distante>
 \subsection{Merge, rebase}
 \label{sec=MergeRebase}
 Les deux commandes qui suivent intègrent les modifications de \texttt{<nom\_branche>} dans la branche \textbf{active}, càd la branche où vous vous situez!
-\href{https://www.youtube.com/watch?v=zOnwgxiC0OA}{Vidéo à voir}
+\href{https://www.youtube.com/watch?v=zOnwgxiC0OA}{Vidéo à voir}\\
+\underline{Attention}: 
+\begin{itemize}
+    \item Même en gérant efficacement les \hyperref[sec:gestion_conflits]{conflits}, cela peut souvent casser le projet. Exécutez votre projet et vérifiez que tout est bon avant de push (Oui il faut push, les gens ont tendance à l'oublier).
+    \item Si vous êtes débutant, que vous avez un gros merge et que vous êtes dans le rush, vous pouvez juste copier coller tout le dossier du projet pour avoir un backup immédiat prêt à l'emploi au cas où ça se passerait mal.
+\end{itemize}
+
 
 \subsubsection{Merge une branche}
 Cette commande garde l'historique des commits et ne présente aucun risque mais elle peut rapidement complexifier l'historique.
@@ -395,6 +401,7 @@ Voici une vidéo + générale sur \href{https://www.youtube.com/watch?v=42392W7S
 
 
 \section{Gestion de conflits}
+\label{sec:gestion_conflits}
 Un conflit Git se produit lorsque deux commits modifient la même partie d'un fichier et que Git ne sait pas quelle version conserver.
 
 \noindent Exemple de conflit de fusion :
